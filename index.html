@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sungiven Uber Eats — May 04–May 10 vs Apr 27–May 03 深度分析 / Weekly Deep Dive</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--card2:#1c2128;--border:#30363d;--text:#e6edf3;--muted:#7d8590;--green:#3fb950;--green-dim:#0d3326;--red:#f85149;--red-dim:#3d1d1d;--blue:#58a6ff;--blue-dim:#1f3a5f;--purple:#bc8cff;--purple-dim:#2d1f5e;--orange:#ffa657;--orange-dim:#2d1f00}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.6}
+.header{background:linear-gradient(135deg,#161b22 0%,#1a2a1a 100%);border-bottom:1px solid var(--border);padding:22px 32px;display:flex;align-items:center;gap:18px}
+.header-icon{width:48px;height:48px;background:linear-gradient(135deg,var(--green),#1a6b2a);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.header-text h1{font-size:20px;font-weight:900;color:var(--text);letter-spacing:-0.4px}
+.header-text .subtitle{color:var(--muted);font-size:12px;margin-top:3px}
+.header-pills{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pill{padding:3px 13px;border-radius:20px;font-size:11px;font-weight:700}
+.pill-w3{background:var(--purple-dim);color:var(--purple);border:1px solid var(--purple)}
+.pill-w2{background:var(--blue-dim);color:var(--blue);border:1px solid var(--blue)}
+.header-badge{margin-left:auto;background:var(--green-dim);border:1px solid var(--green);color:var(--green);padding:5px 14px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap}
+.nav{display:flex;gap:4px;padding:12px 32px;background:var(--card);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.nav-btn{padding:7px 18px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:12px;font-weight:600;transition:all 0.15s}
+.nav-btn:hover{background:var(--card2);color:var(--text)}
+.nav-btn.active{background:var(--green);border-color:var(--green);color:#fff}
+.tab-content{display:none;padding:24px 32px 32px}
+.tab-content.active{display:block}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;position:relative;overflow:hidden}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:14px 14px 0 0}
+.kpi-card.green::before{background:var(--green)}.kpi-card.purple::before{background:var(--purple)}
+.kpi-card.blue::before{background:var(--blue)}.kpi-card.orange::before{background:var(--orange)}
+.kpi-card .label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px}
+.kpi-card .zh{font-size:11px;color:var(--muted);margin-bottom:2px}
+.kpi-card .value{font-size:26px;font-weight:900;color:var(--text);letter-spacing:-0.8px}
+.kpi-card .sub{font-size:11px;color:var(--muted);margin-top:7px}
+.kpi-card .delta{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;margin-top:7px;padding:2px 8px;border-radius:4px}
+.kpi-card .delta.up{background:var(--green-dim);color:var(--green)}
+.kpi-card .delta.down{background:var(--red-dim);color:var(--red)}
+.kpi-card .delta.neutral{background:var(--card2);color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.card-title{font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.badge{display:inline-block;padding:2px 9px;border-radius:10px;font-size:10px;font-weight:700}
+.badge-w3{background:var(--purple-dim);color:var(--purple)}
+.badge-w2{background:var(--blue-dim);color:var(--blue)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.section-title{font-size:14px;font-weight:800;color:var(--text);margin:28px 0 14px;display:flex;align-items:center;gap:10px}
+.section-title::before{content:'';width:4px;height:18px;background:var(--green);border-radius:2px}
+.chart-container{width:100%}
+.store-table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border)}
+.store-table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
+.store-table th{text-align:left;padding:10px 12px;background:var(--card2);color:var(--muted);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:2}
+.store-table th.w3{color:var(--purple);border-left:2px solid var(--purple)}
+.store-table th.w2{color:var(--blue);border-left:2px solid var(--blue)}
+.store-table th.chg{color:var(--muted);border-left:1px dashed var(--border)}
+.store-table td{padding:9px 12px;border-bottom:1px solid #21262d;color:#c9d1d9;vertical-align:middle}
+.store-table tr:last-child td{border-bottom:none}
+.store-table tbody tr:hover td{background:var(--card2)}
+.store-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.store-table .store-name-cell{color:var(--text);font-weight:600;min-width:140px}
+.store-table .w3-cell{color:var(--purple);font-weight:700}
+.store-table .w2-cell{color:var(--blue);font-weight:600}
+.store-table .refund-cell{color:var(--red)!important}
+.store-table .total-row td{background:var(--green-dim)!important;font-weight:900;color:var(--green)!important;border-top:2px solid var(--green);font-size:13px}
+.delta{display:inline-flex;align-items:center;gap:2px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px}
+.delta.up{background:var(--green-dim);color:var(--green)}
+.delta.down{background:var(--red-dim);color:var(--red)}
+.delta.neutral{background:var(--card2);color:var(--muted)}
+.insight{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:15px 18px;margin-bottom:10px;display:flex;gap:14px;align-items:flex-start}
+.insight-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.insight-icon.positive{background:var(--green-dim)}
+.insight-icon.negative{background:var(--red-dim)}
+.insight-icon.warning{background:var(--orange-dim)}
+.insight-icon.neutral{background:var(--card2)}
+.insight-body .title{font-size:12px;font-weight:800;color:var(--text);margin-bottom:4px}
+.insight-body .content{font-size:12px;color:var(--muted);line-height:1.6}
+.insight-body .en{font-size:11px;color:#6e7681;margin-top:3px;font-style:italic}
+.legend{display:flex;gap:16px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.legend-dot{width:10px;height:10px;border-radius:50%}
+.footer{text-align:center;padding:28px;color:#484f58;font-size:11px}
+@media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){.kpi-grid{grid-template-columns:1fr 1fr}.grid-2{grid-template-columns:1fr}.header{padding:16px 20px;flex-wrap:wrap}.tab-content{padding:16px 20px 24px}.nav{padding:10px 20px}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-icon">🍽️</div>
+  <div class="header-text">
+    <h1>Sungiven Uber Eats — 两周深度分析报告</h1>
+    <div class="subtitle">Weekly Performance Report · 10家门店 / 10 Stores</div>
+    <div class="header-pills">
+      <span class="pill pill-w3">W3 · May 04–May 10（分析主体 / Primary）</span>
+      <span class="pill pill-w2">W2 · Apr 27–May 03（对比组 / Comparison）</span>
+    </div>
+  </div>
+  <div class="header-badge">W3 vs W2</div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" id="btn-overview" onclick="showTab('overview')">总览 Overview</button>
+  <button class="nav-btn" id="btn-store" onclick="showTab('store')">门店明细 Store Details</button>
+  <button class="nav-btn" id="btn-compare" onclick="showTab('compare')">逐店对比 Week-over-Week</button>
+  <button class="nav-btn" id="btn-insights" onclick="showTab('insights')">核心洞察 Key Insights</button>
+</div>
+
+<!-- TAB: OVERVIEW -->
+<div id="tab-overview" class="tab-content active">
+  <div class="kpi-grid">
+    <div class="kpi-card green">
+      <div class="zh">W3 总净收入 / Net Revenue</div>
+      <div class="label">W3 Total Net Revenue</div>
+      <div class="value" id="k0">—</div>
+      <div class="sub" id="k0s">—</div>
+      <div class="delta" id="k0d">—</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="zh">W3 总销售额 / Gross Revenue</div>
+      <div class="label">W3 Total Gross Revenue</div>
+      <div class="value" id="k1">—</div>
+      <div class="sub" id="k1s">—</div>
+      <div class="delta" id="k1d">—</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="zh">W3 总订单量 / Total Orders</div>
+      <div class="label">W3 Total Orders</div>
+      <div class="value" id="k2">—</div>
+      <div class="sub" id="k2s">—</div>
+      <div class="delta" id="k2d">—</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="zh">W3 平均客单价 / Avg Order Value</div>
+      <div class="label">W3 Avg Order Value</div>
+      <div class="value" id="k3">—</div>
+      <div class="sub" id="k3s">—</div>
+      <div class="delta" id="k3d">—</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">🏆 W3 净收入排名 / W3 Net Revenue Ranking</div>
+      <span class="badge badge-w3">W3 May 04–May 10</span>
+    </div>
+    <div class="chart-container" id="c-rank" style="height:380px"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">💰 W3 销售额 / W3 Gross Revenue</div>
+        <span class="badge badge-w3">W3</span>
+      </div>
+      <div class="chart-container" id="c-sales" style="height:300px"></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🛒 W3 订单量 / W3 Orders</div>
+        <span class="badge badge-w3">W3</span>
+      </div>
+      <div class="chart-container" id="c-orders" style="height:300px"></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🥧 W3 净收入占比 / W3 Net Revenue Share</div>
+      </div>
+      <div class="chart-container" id="c-pie" style="height:290px"></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">💡 W3 — 客单价 vs 净收入 / AOV vs Net Revenue</div>
+      </div>
+      <div class="chart-container" id="c-scatter" style="height:290px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB: STORE DETAILS -->
+<div id="tab-store" class="tab-content">
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-header">
+      <div class="card-title">📋 10家门店两周数据 — W3 vs W2 并列 / Side-by-Side</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div>W3 May 04–May 10</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>W2 Apr 27–May 03</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>合计 / Total</div>
+      </div>
+    </div>
+    <div class="store-table-wrap">
+      <table class="store-table" id="store-table"></table>
+    </div>
+  </div>
+</div>
+
+<!-- TAB: COMPARE -->
+<div id="tab-compare" class="tab-content">
+  <div class="section-title">📦 订单量对比 / Orders — W3 vs W2 by Store</div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="chart-container" id="c-compare-orders" style="height:360px"></div>
+  </div>
+  <div class="section-title">💰 销售额对比 / Gross Revenue — W3 vs W2</div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="chart-container" id="c-compare-sales" style="height:360px"></div>
+  </div>
+  <div class="section-title">📈 净收入对比 / Net Revenue — W3 vs W2</div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="chart-container" id="c-compare-net" style="height:360px"></div>
+  </div>
+  <div class="section-title">🔄 变化率一览 / Change Rate Summary</div>
+  <div class="card">
+    <div class="store-table-wrap">
+      <table class="store-table" id="compare-table"></table>
+    </div>
+  </div>
+</div>
+
+<!-- TAB: INSIGHTS -->
+<div id="tab-insights" class="tab-content">
+  <div id="insights-container"></div>
+</div>
+
+<div class="footer">数据来源 / Data Source：Uber Eats 订单级明细 / Order-Level CSV · 分析周期 / Period：Apr 27–May 03 vs May 04–May 10 · 生成时间 / Generated：2026-05-11 · 仅供内部决策参考 / For Internal Use Only</div>
+
+<script>
+var DATA = [
+  ["City Square", 49.0, 2201.8, 23.770000000000003, -232.52, 1786.0699999999997, 49.0, 2352.68, 84.0, -249.60000000000002, 1888.03],
+  ["West Broadway", 36.0, 1615.5300000000002, 16.189999999999998, -177.74, 1358.4999999999995, 30.0, 1755.9099999999999, 79.41, -192.51999999999998, 1382.64],
+  ["Burnaby Hastings", 17.0, 760.46, 17.04, -84.11000000000001, 634.4399999999999, 19.0, 945.7999999999998, 27.9, -105.30999999999999, 762.17],
+  ["White Rock", 7.0, 239.83999999999997, 13.649999999999999, -26.169999999999998, 193.8, 13.0, 468.21999999999997, 45.68, -48.440000000000005, 357.47],
+  ["Richmond Bridgeport", 22.0, 1288.4399999999998, 14.260000000000002, -139.75, 1035.73, 26.0, 1135.6200000000001, 42.45, -122.43999999999997, 900.5099999999999],
+  ["South Surrey", 10.0, 568.41, 18.68, -59.79, 466.38, 6.0, 207.73999999999998, 71.42, -22.520000000000003, 113.91000000000003],
+  ["N&W Vancouver", 8.0, 464.52, 24.83, -50.14, 376.51, 10.0, 468.0899999999999, 18.97, -51.809999999999995, 372.2],
+  ["Burnaby Greystone", 20.0, 1070.0000000000002, 18.34, -111.54, 848.11, 5.0, 211.76999999999998, 67.05, -22.78, 106.4],
+  ["Richmond One Park", 15.0, 734.8100000000001, 25.009999999999998, -76.22, 552.09, 19.0, 1024.49, 46.17, -112.53999999999999, 799.5],
+  ["Big Bend", 14.0, 662.22, 9.63, -72.08, 543.52, 9.0, 300.45, 44.72, -31.580000000000002, 207.34]
+];;
+var RECENT_LABEL = "May 04–May 10";
+var OLD_LABEL = "Apr 27–May 03";
+var short = DATA.map(function(d){ return d[0]; });
+
+document.getElementById('k0').textContent = '$6,890.17';document.getElementById('k0s').textContent = 'W2: $7,795.15';var _d=document.getElementById('k0d');_d.className='delta down';_d.textContent='▼ 11.6% W2\u2192W3';
+document.getElementById('k1').textContent = '$8,870.77';document.getElementById('k1s').textContent = 'W2: $9,606.03';var _d=document.getElementById('k1d');_d.className='delta down';_d.textContent='▼ 7.7% W2\u2192W3';
+document.getElementById('k2').textContent = '186';document.getElementById('k2s').textContent = 'W2: 198 单';var _d=document.getElementById('k2d');_d.className='delta down';_d.textContent='▼ 6.1% W2\u2192W3';
+document.getElementById('k3').textContent = '$47.69';document.getElementById('k3s').textContent = 'W2: $48.52';var _d=document.getElementById('k3d');_d.className='delta down';_d.textContent='▼ 1.7% W2\u2192W3';
+
+document.getElementById('store-table').innerHTML = '<table class="store-table"><thead><tr><th class="">门店 Store</th><th class="w3">W3 订单<br>W3 Orders</th><th class="w2">W2 订单<br>W2 Orders</th><th class="chg">订单变化<br>Δ Orders</th><th class="w3">W3 销售额<br>W3 Gross</th><th class="w2">W2 销售额<br>W2 Gross</th><th class="chg">销售变化<br>Δ Gross</th><th class="w3">W3 净收入<br>W3 Net</th><th class="w2">W2 净收入<br>W2 Net</th><th class="chg">净收变化<br>Δ Net</th><th class="w3">W3 客单价<br>W3 AOV</th><th class="w2">W2 客单价<br>W2 AOV</th><th class="chg">客单变化<br>Δ AOV</th></tr></thead><tbody><tr><td class="store-name-cell">City Square</td><td class="num w3-cell">49</td><td class="num w2-cell">49</td><td class="num"><span class="delta neutral">0.0%</span></td><td class="num w3-cell">$2,352.68</td><td class="num w2-cell">$2,201.80</td><td class="num"><span class="delta up">+6.9%</span></td><td class="num w3-cell">$1,888.03</td><td class="num w2-cell refund-cell">$1,786.07</td><td class="num"><span class="delta up">+5.7%</span></td><td class="num w3-cell">$48.01</td><td class="num w2-cell">$44.93</td><td class="num"><span class="delta up">+6.9%</span></td></tr><tr><td class="store-name-cell">West Broadway</td><td class="num w3-cell">30</td><td class="num w2-cell">36</td><td class="num"><span class="delta down">-16.7%</span></td><td class="num w3-cell">$1,755.91</td><td class="num w2-cell">$1,615.53</td><td class="num"><span class="delta up">+8.7%</span></td><td class="num w3-cell">$1,382.64</td><td class="num w2-cell refund-cell">$1,358.50</td><td class="num"><span class="delta up">+1.8%</span></td><td class="num w3-cell">$58.53</td><td class="num w2-cell">$44.88</td><td class="num"><span class="delta up">+30.4%</span></td></tr><tr><td class="store-name-cell">Burnaby Hastings</td><td class="num w3-cell">19</td><td class="num w2-cell">17</td><td class="num"><span class="delta up">+11.8%</span></td><td class="num w3-cell">$945.80</td><td class="num w2-cell">$760.46</td><td class="num"><span class="delta up">+24.4%</span></td><td class="num w3-cell">$762.17</td><td class="num w2-cell refund-cell">$634.44</td><td class="num"><span class="delta up">+20.1%</span></td><td class="num w3-cell">$49.78</td><td class="num w2-cell">$44.73</td><td class="num"><span class="delta up">+11.3%</span></td></tr><tr><td class="store-name-cell">White Rock</td><td class="num w3-cell">13</td><td class="num w2-cell">7</td><td class="num"><span class="delta up">+85.7%</span></td><td class="num w3-cell">$468.22</td><td class="num w2-cell">$239.84</td><td class="num"><span class="delta up">+95.2%</span></td><td class="num w3-cell">$357.47</td><td class="num w2-cell refund-cell">$193.80</td><td class="num"><span class="delta up">+84.5%</span></td><td class="num w3-cell">$36.02</td><td class="num w2-cell">$34.26</td><td class="num"><span class="delta up">+5.1%</span></td></tr><tr><td class="store-name-cell">Richmond Bridgeport</td><td class="num w3-cell">26</td><td class="num w2-cell">22</td><td class="num"><span class="delta up">+18.2%</span></td><td class="num w3-cell">$1,135.62</td><td class="num w2-cell">$1,288.44</td><td class="num"><span class="delta down">-11.9%</span></td><td class="num w3-cell">$900.51</td><td class="num w2-cell refund-cell">$1,035.73</td><td class="num"><span class="delta down">-13.1%</span></td><td class="num w3-cell">$43.68</td><td class="num w2-cell">$58.57</td><td class="num"><span class="delta down">-25.4%</span></td></tr><tr><td class="store-name-cell">South Surrey</td><td class="num w3-cell">6</td><td class="num w2-cell">10</td><td class="num"><span class="delta down">-40.0%</span></td><td class="num w3-cell">$207.74</td><td class="num w2-cell">$568.41</td><td class="num"><span class="delta down">-63.5%</span></td><td class="num w3-cell">$113.91</td><td class="num w2-cell refund-cell">$466.38</td><td class="num"><span class="delta down">-75.6%</span></td><td class="num w3-cell">$34.62</td><td class="num w2-cell">$56.84</td><td class="num"><span class="delta down">-39.1%</span></td></tr><tr><td class="store-name-cell">N&W Vancouver</td><td class="num w3-cell">10</td><td class="num w2-cell">8</td><td class="num"><span class="delta up">+25.0%</span></td><td class="num w3-cell">$468.09</td><td class="num w2-cell">$464.52</td><td class="num"><span class="delta up">+0.8%</span></td><td class="num w3-cell">$372.20</td><td class="num w2-cell refund-cell">$376.51</td><td class="num"><span class="delta down">-1.1%</span></td><td class="num w3-cell">$46.81</td><td class="num w2-cell">$58.06</td><td class="num"><span class="delta down">-19.4%</span></td></tr><tr><td class="store-name-cell">Burnaby Greystone</td><td class="num w3-cell">5</td><td class="num w2-cell">20</td><td class="num"><span class="delta down">-75.0%</span></td><td class="num w3-cell">$211.77</td><td class="num w2-cell">$1,070.00</td><td class="num"><span class="delta down">-80.2%</span></td><td class="num w3-cell">$106.40</td><td class="num w2-cell refund-cell">$848.11</td><td class="num"><span class="delta down">-87.5%</span></td><td class="num w3-cell">$42.35</td><td class="num w2-cell">$53.50</td><td class="num"><span class="delta down">-20.8%</span></td></tr><tr><td class="store-name-cell">Richmond One Park</td><td class="num w3-cell">19</td><td class="num w2-cell">15</td><td class="num"><span class="delta up">+26.7%</span></td><td class="num w3-cell">$1,024.49</td><td class="num w2-cell">$734.81</td><td class="num"><span class="delta up">+39.4%</span></td><td class="num w3-cell">$799.50</td><td class="num w2-cell refund-cell">$552.09</td><td class="num"><span class="delta up">+44.8%</span></td><td class="num w3-cell">$53.92</td><td class="num w2-cell">$48.99</td><td class="num"><span class="delta up">+10.1%</span></td></tr><tr><td class="store-name-cell">Big Bend</td><td class="num w3-cell">9</td><td class="num w2-cell">14</td><td class="num"><span class="delta down">-35.7%</span></td><td class="num w3-cell">$300.45</td><td class="num w2-cell">$662.22</td><td class="num"><span class="delta down">-54.6%</span></td><td class="num w3-cell">$207.34</td><td class="num w2-cell refund-cell">$543.52</td><td class="num"><span class="delta down">-61.9%</span></td><td class="num w3-cell">$33.38</td><td class="num w2-cell">$47.30</td><td class="num"><span class="delta down">-29.4%</span></td></tr><tr class="total-row"><td class="store-name-cell">🍽 全10店合计 Total</td><td class="num w3-cell">186</td><td class="num w2-cell">198</td><td class="num"><span class="delta down">-6.1%</span></td><td class="num w3-cell">$8,870.77</td><td class="num w2-cell">$9,606.03</td><td class="num"><span class="delta down">-7.7%</span></td><td class="num w3-cell">$6,890.17</td><td class="num w2-cell">$7,795.15</td><td class="num"><span class="delta down">-11.6%</span></td><td class="num w3-cell">$47.69</td><td class="num w2-cell">$48.52</td><td class="num"><span class="delta down">-1.7%</span></td></tr></tbody></table>';
+document.getElementById('compare-table').innerHTML = '<table class="store-table"><thead><tr><th class="">门店 Store</th><th class="w3">W3 订单<br>W3 Orders</th><th class="w2">W2 订单<br>W2 Orders</th><th class="chg">订单变化<br>Δ Orders</th><th class="w3">W3 销售额<br>W3 Gross</th><th class="w2">W2 销售额<br>W2 Gross</th><th class="chg">销售变化<br>Δ Gross</th><th class="w3">W3 净收入<br>W3 Net</th><th class="w2">W2 净收入<br>W2 Net</th><th class="chg">净收变化<br>Δ Net</th><th class="w3">W3 客单价<br>W3 AOV</th><th class="w2">W2 客单价<br>W2 AOV</th><th class="chg">客单变化<br>Δ AOV</th></tr></thead><tbody><tr><td class="store-name-cell">City Square</td><td class="num w3-cell">49</td><td class="num w2-cell">49</td><td class="num"><span class="delta neutral">0.0%</span></td><td class="num w3-cell">$2,352.68</td><td class="num w2-cell">$2,201.80</td><td class="num"><span class="delta up">+6.9%</span></td><td class="num w3-cell">$1,888.03</td><td class="num w2-cell refund-cell">$1,786.07</td><td class="num"><span class="delta up">+5.7%</span></td><td class="num w3-cell">$48.01</td><td class="num w2-cell">$44.93</td><td class="num"><span class="delta up">+6.9%</span></td></tr><tr><td class="store-name-cell">West Broadway</td><td class="num w3-cell">30</td><td class="num w2-cell">36</td><td class="num"><span class="delta down">-16.7%</span></td><td class="num w3-cell">$1,755.91</td><td class="num w2-cell">$1,615.53</td><td class="num"><span class="delta up">+8.7%</span></td><td class="num w3-cell">$1,382.64</td><td class="num w2-cell refund-cell">$1,358.50</td><td class="num"><span class="delta up">+1.8%</span></td><td class="num w3-cell">$58.53</td><td class="num w2-cell">$44.88</td><td class="num"><span class="delta up">+30.4%</span></td></tr><tr><td class="store-name-cell">Burnaby Hastings</td><td class="num w3-cell">19</td><td class="num w2-cell">17</td><td class="num"><span class="delta up">+11.8%</span></td><td class="num w3-cell">$945.80</td><td class="num w2-cell">$760.46</td><td class="num"><span class="delta up">+24.4%</span></td><td class="num w3-cell">$762.17</td><td class="num w2-cell refund-cell">$634.44</td><td class="num"><span class="delta up">+20.1%</span></td><td class="num w3-cell">$49.78</td><td class="num w2-cell">$44.73</td><td class="num"><span class="delta up">+11.3%</span></td></tr><tr><td class="store-name-cell">White Rock</td><td class="num w3-cell">13</td><td class="num w2-cell">7</td><td class="num"><span class="delta up">+85.7%</span></td><td class="num w3-cell">$468.22</td><td class="num w2-cell">$239.84</td><td class="num"><span class="delta up">+95.2%</span></td><td class="num w3-cell">$357.47</td><td class="num w2-cell refund-cell">$193.80</td><td class="num"><span class="delta up">+84.5%</span></td><td class="num w3-cell">$36.02</td><td class="num w2-cell">$34.26</td><td class="num"><span class="delta up">+5.1%</span></td></tr><tr><td class="store-name-cell">Richmond Bridgeport</td><td class="num w3-cell">26</td><td class="num w2-cell">22</td><td class="num"><span class="delta up">+18.2%</span></td><td class="num w3-cell">$1,135.62</td><td class="num w2-cell">$1,288.44</td><td class="num"><span class="delta down">-11.9%</span></td><td class="num w3-cell">$900.51</td><td class="num w2-cell refund-cell">$1,035.73</td><td class="num"><span class="delta down">-13.1%</span></td><td class="num w3-cell">$43.68</td><td class="num w2-cell">$58.57</td><td class="num"><span class="delta down">-25.4%</span></td></tr><tr><td class="store-name-cell">South Surrey</td><td class="num w3-cell">6</td><td class="num w2-cell">10</td><td class="num"><span class="delta down">-40.0%</span></td><td class="num w3-cell">$207.74</td><td class="num w2-cell">$568.41</td><td class="num"><span class="delta down">-63.5%</span></td><td class="num w3-cell">$113.91</td><td class="num w2-cell refund-cell">$466.38</td><td class="num"><span class="delta down">-75.6%</span></td><td class="num w3-cell">$34.62</td><td class="num w2-cell">$56.84</td><td class="num"><span class="delta down">-39.1%</span></td></tr><tr><td class="store-name-cell">N&W Vancouver</td><td class="num w3-cell">10</td><td class="num w2-cell">8</td><td class="num"><span class="delta up">+25.0%</span></td><td class="num w3-cell">$468.09</td><td class="num w2-cell">$464.52</td><td class="num"><span class="delta up">+0.8%</span></td><td class="num w3-cell">$372.20</td><td class="num w2-cell refund-cell">$376.51</td><td class="num"><span class="delta down">-1.1%</span></td><td class="num w3-cell">$46.81</td><td class="num w2-cell">$58.06</td><td class="num"><span class="delta down">-19.4%</span></td></tr><tr><td class="store-name-cell">Burnaby Greystone</td><td class="num w3-cell">5</td><td class="num w2-cell">20</td><td class="num"><span class="delta down">-75.0%</span></td><td class="num w3-cell">$211.77</td><td class="num w2-cell">$1,070.00</td><td class="num"><span class="delta down">-80.2%</span></td><td class="num w3-cell">$106.40</td><td class="num w2-cell refund-cell">$848.11</td><td class="num"><span class="delta down">-87.5%</span></td><td class="num w3-cell">$42.35</td><td class="num w2-cell">$53.50</td><td class="num"><span class="delta down">-20.8%</span></td></tr><tr><td class="store-name-cell">Richmond One Park</td><td class="num w3-cell">19</td><td class="num w2-cell">15</td><td class="num"><span class="delta up">+26.7%</span></td><td class="num w3-cell">$1,024.49</td><td class="num w2-cell">$734.81</td><td class="num"><span class="delta up">+39.4%</span></td><td class="num w3-cell">$799.50</td><td class="num w2-cell refund-cell">$552.09</td><td class="num"><span class="delta up">+44.8%</span></td><td class="num w3-cell">$53.92</td><td class="num w2-cell">$48.99</td><td class="num"><span class="delta up">+10.1%</span></td></tr><tr><td class="store-name-cell">Big Bend</td><td class="num w3-cell">9</td><td class="num w2-cell">14</td><td class="num"><span class="delta down">-35.7%</span></td><td class="num w3-cell">$300.45</td><td class="num w2-cell">$662.22</td><td class="num"><span class="delta down">-54.6%</span></td><td class="num w3-cell">$207.34</td><td class="num w2-cell refund-cell">$543.52</td><td class="num"><span class="delta down">-61.9%</span></td><td class="num w3-cell">$33.38</td><td class="num w2-cell">$47.30</td><td class="num"><span class="delta down">-29.4%</span></td></tr><tr class="total-row"><td class="store-name-cell">🍽 全10店合计 Total</td><td class="num w3-cell">186</td><td class="num w2-cell">198</td><td class="num"><span class="delta down">-6.1%</span></td><td class="num w3-cell">$8,870.77</td><td class="num w2-cell">$9,606.03</td><td class="num"><span class="delta down">-7.7%</span></td><td class="num w3-cell">$6,890.17</td><td class="num w2-cell">$7,795.15</td><td class="num"><span class="delta down">-11.6%</span></td><td class="num w3-cell">$47.69</td><td class="num w2-cell">$48.52</td><td class="num"><span class="delta down">-1.7%</span></td></tr></tbody></table>';
+document.getElementById('insights-container').innerHTML = '<div class="insight"><div class="insight-icon positive">🏆</div><div class="insight-body"><div class="title">W3 净收入冠军 / W3 Net Revenue Champion</div><div class="content">City Square，净收 $1,888.03，订单 49 单，客单价 $48.01</div><div class="en">City Square · Net $1,888.03 · 49 orders · AOV $48.01</div></div></div><div class="insight"><div class="insight-icon negative">🔻</div><div class="insight-body"><div class="title">W3 净收入最低 / Lowest W3 Net Revenue</div><div class="content">Burnaby Greystone，净收 $106.40，订单 5 单</div><div class="en">Burnaby Greystone · Net $106.40 · 5 orders</div></div></div><div class="insight"><div class="insight-icon positive">📈</div><div class="insight-body"><div class="title">订单量最大涨幅 / Largest Order Growth</div><div class="content">White Rock，W2 7单 → W3 13单（+85.7%）</div><div class="en">White Rock: W2 7 → W3 13 orders (+85.7%)</div></div></div><div class="insight"><div class="insight-icon negative">📉</div><div class="insight-body"><div class="title">订单量最大跌幅 / Largest Order Drop</div><div class="content">Burnaby Greystone，W2 20单 → W3 5单（-75.0%）</div><div class="en">Burnaby Greystone: W2 20 → W3 5 orders (-75.0%)</div></div></div><div class="insight"><div class="insight-icon neutral">💎</div><div class="insight-body"><div class="title">W3 最高客单价 / Highest W3 AOV</div><div class="content">West Broadway，客单价 $58.53（30单）</div><div class="en">West Broadway · AOV $58.53 (30 orders)</div></div></div><div class="insight"><div class="insight-icon warning">🚨</div><div class="insight-body"><div class="title">City Square W3 退款 / Refund Alert</div><div class="content">W3 出现退款 $84.00，净收入 $1,888.03 已受影响。建议立即登录 Uber 后台核实。</div><div class="en">W3 refund $84.00 detected. Net $1,888.03 affected. Verify in Uber Backend.</div></div></div><div class="insight"><div class="insight-icon warning">🚨</div><div class="insight-body"><div class="title">City Square W2 退款 / Refund Alert</div><div class="content">W2 出现退款 $23.77。建议核实来源。</div><div class="en">W2 refund $23.77 detected. Verify in Uber Backend.</div></div></div><div class="insight"><div class="insight-icon warning">🚨</div><div class="insight-body"><div class="title">West Broadway W3 退款 / Refund Alert</div><div class="content">W3 出现退款 $79.41，净收入 $1,382.64 已受影响。建议立即登录 Uber 后台核实。</div><div class="en">W3 refund $79.41 detected. Net $1,382.64 affected. Verify in Uber Backend.</div></div></div><div class="insight"><div class="insight-icon warning">🚨</div><div class="insight-body"><div class="title">West Broadway W2 退款 / Refund Alert</div><div class="content">W2 出现退款 $16.19。建议核实来源。</div><div class="en">W2 refund $16.19 detected. Verify in Uber Backend.</div></div></div><div class="insight"><div class="insight-icon warning">🚨</div><div class="insight-body"><div class="title">Burnaby Hastings W3 退款 / Refund Alert</div><div class="content">W3 出现退款 $27.90，净收入 $762.17 已受影响。建议立即登录 Uber 后台核实。</div><div class="en">W3 refund $27.90 detected. Net $762.17 affected. Verify in Uber Backend.</div></div></div><div class="insight"><div class="insight-icon warning">🚨</div><div class="insight-body"><div class="title">Burnaby Hastings W2 退款 / Refund Alert</div><div class="content">W2 出现退款 $17.04。建议核实来源。</div><div class="en">W2 refund $17.04 detected. Verify in Uber Backend.</div></div></div><div class="insight"><div class="insight-icon warning">🚨</div><div class="insight-body"><div class="title">White Rock W3 退款 / Refund Alert</div><div class="content">W3 出现退款 $45.68，净收入 $357.47 已受影响。建议立即登录 Uber 后台核实。</div><div class="en">W3 refund $45.68 detected. Net $357.47 affected. Verify in Uber Backend.</div></div></div><div class="insight"><div class="insight-icon warning">🚨</div><div class="insight-body"><div class="title">White Rock W2 退款 / Refund Alert</div><div class="content">W2 出现退款 $13.65。建议核实来源。</div><div class="en">W2 refund $13.65 detected. Verify in Uber Backend.</div></div></div><div class="insight"><div class="insight-icon warning">🚨</div><div class="insight-body"><div class="title">Richmond Bridgeport W3 退款 / Refund Alert</div><div class="content">W3 出现退款 $42.45，净收入 $900.51 已受影响。建议立即登录 Uber 后台核实。</div><div class="en">W3 refund $42.45 detected. Net $900.51 affected. Verify in Uber Backend.</div></div></div><div class="insight"><div class="insight-icon warning">🚨</div><div class="insight-body"><div class="title">Richmond Bridgeport W2 退款 / Refund Alert</div><div class="content">W2 出现退款 $14.26。建议核实来源。</div><div class="en">W2 refund $14.26 detected. Verify in Uber Backend.</div></div></div><div class="insight"><div class="insight-icon warning">🚨</div><div class="insight-body"><div class="title">South Surrey W3 退款 / Refund Alert</div><div class="content">W3 出现退款 $71.42，净收入 $113.91 已受影响。建议立即登录 Uber 后台核实。</div><div class="en">W3 refund $71.42 detected. Net $113.91 affected. Verify in Uber Backend.</div></div></div><div class="insight"><div class="insight-icon warning">🚨</div><div class="insight-body"><div class="title">South Surrey W2 退款 / Refund Alert</div><div class="content">W2 出现退款 $18.68。建议核实来源。</div><div class="en">W2 refund $18.68 detected. Verify in Uber Backend.</div></div></div><div class="insight"><div class="insight-icon warning">🚨</div><div class="insight-body"><div class="title">N&W Vancouver W3 退款 / Refund Alert</div><div class="content">W3 出现退款 $18.97，净收入 $372.20 已受影响。建议立即登录 Uber 后台核实。</div><div class="en">W3 refund $18.97 detected. Net $372.20 affected. Verify in Uber Backend.</div></div></div><div class="insight"><div class="insight-icon warning">🚨</div><div class="insight-body"><div class="title">N&W Vancouver W2 退款 / Refund Alert</div><div class="content">W2 出现退款 $24.83。建议核实来源。</div><div class="en">W2 refund $24.83 detected. Verify in Uber Backend.</div></div></div><div class="insight"><div class="insight-icon warning">🚨</div><div class="insight-body"><div class="title">Burnaby Greystone W3 退款 / Refund Alert</div><div class="content">W3 出现退款 $67.05，净收入 $106.40 已受影响。建议立即登录 Uber 后台核实。</div><div class="en">W3 refund $67.05 detected. Net $106.40 affected. Verify in Uber Backend.</div></div></div><div class="insight"><div class="insight-icon warning">🚨</div><div class="insight-body"><div class="title">Burnaby Greystone W2 退款 / Refund Alert</div><div class="content">W2 出现退款 $18.34。建议核实来源。</div><div class="en">W2 refund $18.34 detected. Verify in Uber Backend.</div></div></div><div class="insight"><div class="insight-icon warning">🚨</div><div class="insight-body"><div class="title">Richmond One Park W3 退款 / Refund Alert</div><div class="content">W3 出现退款 $46.17，净收入 $799.50 已受影响。建议立即登录 Uber 后台核实。</div><div class="en">W3 refund $46.17 detected. Net $799.50 affected. Verify in Uber Backend.</div></div></div><div class="insight"><div class="insight-icon warning">🚨</div><div class="insight-body"><div class="title">Richmond One Park W2 退款 / Refund Alert</div><div class="content">W2 出现退款 $25.01。建议核实来源。</div><div class="en">W2 refund $25.01 detected. Verify in Uber Backend.</div></div></div><div class="insight"><div class="insight-icon warning">🚨</div><div class="insight-body"><div class="title">Big Bend W3 退款 / Refund Alert</div><div class="content">W3 出现退款 $44.72，净收入 $207.34 已受影响。建议立即登录 Uber 后台核实。</div><div class="en">W3 refund $44.72 detected. Net $207.34 affected. Verify in Uber Backend.</div></div></div><div class="insight"><div class="insight-icon warning">🚨</div><div class="insight-body"><div class="title">Big Bend W2 退款 / Refund Alert</div><div class="content">W2 出现退款 $9.63。建议核实来源。</div><div class="en">W2 refund $9.63 detected. Verify in Uber Backend.</div></div></div><div class="insight"><div class="insight-icon negative">📉</div><div class="insight-body"><div class="title">净收入最大跌幅 / Largest Net Revenue Drop</div><div class="content">Burnaby Greystone，$848.11 → $106.40（-87.5%）</div><div class="en">Burnaby Greystone: $848.11 → $106.40 (-87.5%)</div></div></div><div class="insight"><div class="insight-icon neutral">💰</div><div class="insight-body"><div class="title">两周总计 / Two-Week Total</div><div class="content">净收合计 $14,685.32，总订单 384 单，平均客单价 $48.12</div><div class="en">Total Net $14,685.32 · 384 orders · AOV $48.12</div></div></div>';
+
+// Helpers
+function fmt(v){ return '$' + v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function delt(a,b){ return b===0 ? 0 : (a-b)/b*100; }
+function fmtInt(v){ return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function dTag(a,b){
+  if(b===0) return '<span class="delta neutral">—</span>';
+  var d=delt(a,b);
+  var cls=Math.abs(d)<0.05?'neutral':(d>0?'up':'down');
+  return '<span class="delta '+cls+'">'+(d>0?'+':'')+d.toFixed(1)+'%</span>';
+}
+
+// Chart base
+var CB = {backgroundColor:'transparent',textStyle:{color:'#8b949e'}};
+var SG = {lineStyle:{color:'#21262d'}};
+function gridLR(t){return{top:t||36,right:135,bottom:28,left:118};}
+function gridStd(t){return{top:t||48,right:20,bottom:80,left:60};}
+function leg(){return{textStyle:{color:'#8b949e',fontSize:11},top:0};}
+function axLab(){return{color:'#8b949e',rotate:25,fontSize:10};}
+function yAx(){return{axisLabel:{color:'#8b949e'},splitLine:SG};}
+
+var charts = {};
+
+// ── Rank chart ─────────────────────────────────
+(function(){
+  var sorted=DATA.slice().sort(function(a,b){return b[10]-a[10];});
+  var colors=['#ffd700','#c0c0c0','#cd7f32','#bc8cff','#bc8cff','#bc8cff','#bc8cff','#bc8cff','#bc8cff','#bc8cff'];
+  var c=echarts.init(document.getElementById('c-rank'));charts['c-rank']=c;
+  c.setOption({
+    backgroundColor:'transparent',textStyle:{color:'#8b949e'},
+    tooltip:{trigger:'axis',backgroundColor:'#21262d',borderColor:'#30363d',textStyle:{color:'#e6edf3',fontSize:12},
+      formatter:function(p){return p.value[2]+'<br/>净收入/Net: '+fmt(p.value[0]);}},
+    grid:gridLR(36),
+    xAxis:{type:'value',axisLabel:{formatter:function(v){return'$'+(v/1000).toFixed(1)+'k';},...axLab()},splitLine:SG},
+    yAxis:{type:'category',data:sorted.map(function(d,i){return'#'+(i+1)+'  '+d[0];}).reverse(),axisLabel:{color:'#e6edf3',fontSize:12}},
+    series:[{
+      type:'bar',
+      data:sorted.map(function(d,i){return{value:d[10],itemStyle:{color:colors[i],borderRadius:[0,4,4,0]}};}).reverse(),
+      label:{show:true,position:'right',formatter:function(p){return fmt(p.value);},color:'#8b949e',fontSize:11}
+    }]
+  });
+})();
+
+// ── Sales chart ────────────────────────────────
+(function(){
+  var sorted=DATA.slice().sort(function(a,b){return b[7]-a[7];});
+  var c=echarts.init(document.getElementById('c-sales'));charts['c-sales']=c;
+  c.setOption({
+    backgroundColor:'transparent',textStyle:{color:'#8b949e'},
+    tooltip:{trigger:'axis',backgroundColor:'#21262d',borderColor:'#30363d',textStyle:{color:'#e6edf3',fontSize:12},
+      formatter:function(p){return p.value[2]+'<br/>销售额/Gross: '+fmt(p.value[0]);}},
+    grid:gridLR(30),
+    xAxis:{type:'value',axisLabel:{formatter:function(v){return'$'+(v/1000).toFixed(1)+'k';},...axLab()},splitLine:SG},
+    yAxis:{type:'category',data:sorted.map(function(d){return d[0];}).reverse(),axisLabel:{color:'#e6edf3',fontSize:11}},
+    series:[{
+      type:'bar',
+      data:sorted.map(function(d){return{value:d[7],itemStyle:{color:'#58a6ff',borderRadius:[0,4,4,0]}};}).reverse(),
+      label:{show:true,position:'right',formatter:function(p){return'$'+(p.value/1000).toFixed(1)+'k';},color:'#8b949e',fontSize:10}
+    }]
+  });
+})();
+
+// ── Orders chart ───────────────────────────────
+(function(){
+  var sorted=DATA.slice().sort(function(a,b){return b[6]-a[6];});
+  var c=echarts.init(document.getElementById('c-orders'));charts['c-orders']=c;
+  c.setOption({
+    backgroundColor:'transparent',textStyle:{color:'#8b949e'},
+    tooltip:{trigger:'axis',backgroundColor:'#21262d',borderColor:'#30363d',textStyle:{color:'#e6edf3',fontSize:12},
+      formatter:function(p){return p.value[2]+'<br/>订单/Orders: '+p.value[0]+'单';}},
+    grid:gridLR(30),
+    xAxis:{type:'value',axisLabel:{color:'#8b949e'},splitLine:SG},
+    yAxis:{type:'category',data:sorted.map(function(d){return d[0];}).reverse(),axisLabel:{color:'#e6edf3',fontSize:11}},
+    series:[{
+      type:'bar',
+      data:sorted.map(function(d){return{value:d[6],itemStyle:{color:'#3fb950',borderRadius:[0,4,4,0]}};}).reverse(),
+      label:{show:true,position:'right',formatter:function(p){return p.value+'单';},color:'#8b949e',fontSize:10}
+    }]
+  });
+})();
+
+// ── Pie chart ────────────────────────────────
+(function(){
+  var c=echarts.init(document.getElementById('c-pie'));charts['c-pie']=c;
+  c.setOption({
+    tooltip:{trigger:'item',formatter:function(p){return p.name+'<br/>'+fmt(p.value)+' ('+p.percent+'%)';},backgroundColor:'#21262d',borderColor:'#30363d',textStyle:{color:'#e6edf3',fontSize:12}},
+    legend:{orient:'vertical',right:5,top:'center',textStyle:{color:'#8b949e',fontSize:10}},
+    series:[{
+      type:'pie',radius:['28%','65%'],center:['33%','50%'],
+      data:DATA.map(function(d){return{name:d[0],value:d[10]};}),
+      itemStyle:{borderRadius:5,borderColor:'#0d1117',borderWidth:2},label:{show:false}
+    }]
+  });
+})();
+
+// ── Scatter chart ─────────────────────────────
+(function(){
+  var c=echarts.init(document.getElementById('c-scatter'));charts['c-scatter']=c;
+  c.setOption({
+    backgroundColor:'transparent',textStyle:{color:'#8b949e'},
+    tooltip:{formatter:function(p){return p.value[2]+'<br/>客单价/AOV: '+fmt(p.value[0])+'<br/>净收入/Net: '+fmt(p.value[1]);},
+      backgroundColor:'#21262d',borderColor:'#30363d',textStyle:{color:'#e6edf3',fontSize:12}},
+    grid:{top:12,right:20,bottom:42,left:72},
+    xAxis:{type:'value',name:'客单价 AOV ($)',nameTextStyle:{color:'#8b949e',fontSize:10},axisLabel:{color:'#8b949e'},splitLine:SG},
+    yAxis:{type:'value',name:'净收入 Net ($)',nameTextStyle:{color:'#8b949e',fontSize:10},
+      axisLabel:{formatter:function(v){return'$'+(v/1000).toFixed(0)+'k';},color:'#8b949e'},splitLine:SG},
+    series:[{
+      type:'scatter',
+      symbolSize:function(d){return Math.max(12,Math.min(26,d[3]/8));},
+      data:DATA.map(function(d){var aov=d[6]>0?d[7]/d[6]:0;var net=d[10];return[aov,net,d[0],d[6]];}),
+      itemStyle:{color:'#58a6ff',shadowBlur:8,shadowColor:'rgba(88,166,255,0.35)'}
+    }]
+  });
+})();
+
+// ── Compare charts (lazy) ─────────────────────
+var compareChartsReady=false;
+function initCompareCharts(){
+  if(compareChartsReady){Object.values(charts).forEach(function(c){if(c&&c.resize)c.resize();});return;}
+  compareChartsReady=true;
+
+  // Orders
+  (function(){
+    var c=echarts.init(document.getElementById('c-compare-orders'));charts['c-compare-orders']=c;
+    c.setOption({
+      backgroundColor:'transparent',textStyle:{color:'#8b949e'},
+      tooltip:{trigger:'axis',axisPointer:{type:'shadow'},backgroundColor:'#21262d',borderColor:'#30363d',textStyle:{color:'#e6edf3',fontSize:12}},
+      legend:leg(),grid:gridStd(48),
+      xAxis:{type:'category',data:short,axisLabel:{color:'#8b949e',rotate:25,fontSize:10},axisLine:{lineStyle:{color:'#30363d'}},axisTick:{alignWithLabel:true}},
+      yAxis:{type:'value',name:'订单量 Orders',nameTextStyle:{color:'#8b949e',fontSize:10},...yAx()},
+      series:[
+        {name:OLD_LABEL,type:'bar',data:DATA.map(function(d){return d[1];}),itemStyle:{color:'#58a6ff',borderRadius:[4,4,0,0]},barGap:'10%',
+          label:{show:true,position:'top',formatter:function(p){return p.value;},color:'#8b949e',fontSize:9}},
+        {name:RECENT_LABEL,type:'bar',data:DATA.map(function(d){return d[6];}),itemStyle:{color:'#bc8cff',borderRadius:[4,4,0,0]},
+          label:{show:true,position:'top',formatter:function(p){return p.value;},color:'#bc8cff',fontSize:9,fontWeight:800}}
+      ]
+    });
+  })();
+
+  // Sales
+  (function(){
+    var c=echarts.init(document.getElementById('c-compare-sales'));charts['c-compare-sales']=c;
+    c.setOption({
+      backgroundColor:'transparent',textStyle:{color:'#8b949e'},
+      tooltip:{trigger:'axis',axisPointer:{type:'shadow'},backgroundColor:'#21262d',borderColor:'#30363d',textStyle:{color:'#e6edf3',fontSize:12},
+        formatter:function(ps){return ps.map(function(p){return p.seriesName+'<br/>'+short[p.dataIndex]+': '+fmt(p.value);}).join('');}},
+      legend:leg(),grid:gridStd(48),
+      xAxis:{type:'category',data:short,axisLabel:{color:'#8b949e',rotate:25,fontSize:10},axisLine:{lineStyle:{color:'#30363d'}}},
+      yAxis:{type:'value',name:'销售额 Gross ($)',nameTextStyle:{color:'#8b949e',fontSize:10},
+        axisLabel:{formatter:function(v){return'$'+(v/1000).toFixed(1)+'k';},color:'#8b949e'},splitLine:SG},
+      series:[
+        {name:OLD_LABEL,type:'bar',data:DATA.map(function(d){return d[2];}),itemStyle:{color:'#58a6ff',borderRadius:[4,4,0,0]},barGap:'10%',
+          label:{show:true,position:'top',formatter:function(p){return'$'+(p.value/1000).toFixed(1)+'k';},color:'#8b949e',fontSize:9}},
+        {name:RECENT_LABEL,type:'bar',data:DATA.map(function(d){return d[7];}),itemStyle:{color:'#bc8cff',borderRadius:[4,4,0,0]},
+          label:{show:true,position:'top',formatter:function(p){return'$'+(p.value/1000).toFixed(1)+'k';},color:'#bc8cff',fontSize:9,fontWeight:800}}
+      ]
+    });
+  })();
+
+  // Net
+  (function(){
+    var c=echarts.init(document.getElementById('c-compare-net'));charts['c-compare-net']=c;
+    c.setOption({
+      backgroundColor:'transparent',textStyle:{color:'#8b949e'},
+      tooltip:{trigger:'axis',axisPointer:{type:'shadow'},backgroundColor:'#21262d',borderColor:'#30363d',textStyle:{color:'#e6edf3',fontSize:12},
+        formatter:function(ps){return ps.map(function(p){return p.seriesName+'<br/>'+short[p.dataIndex]+': '+fmt(p.value);}).join('');}},
+      legend:leg(),grid:gridStd(48),
+      xAxis:{type:'category',data:short,axisLabel:{color:'#8b949e',rotate:25,fontSize:10},axisLine:{lineStyle:{color:'#30363d'}}},
+      yAxis:{type:'value',name:'净收入 Net ($)',nameTextStyle:{color:'#8b949e',fontSize:10},
+        axisLabel:{formatter:function(v){return'$'+(v/1000).toFixed(1)+'k';},color:'#8b949e'},splitLine:SG},
+      series:[
+        {name:OLD_LABEL,type:'bar',data:DATA.map(function(d){return d[5];}),itemStyle:{color:'#3fb950',borderRadius:[4,4,0,0]},barGap:'10%',
+          label:{show:true,position:'top',formatter:function(p){return'$'+(p.value/1000).toFixed(1)+'k';},color:'#8b949e',fontSize:9}},
+        {name:RECENT_LABEL,type:'bar',data:DATA.map(function(d){return d[10];}),itemStyle:{color:'#bc8cff',borderRadius:[4,4,0,0]},
+          label:{show:true,position:'top',formatter:function(p){return'$'+(p.value/1000).toFixed(1)+'k';},color:'#bc8cff',fontSize:9,fontWeight:800}}
+      ]
+    });
+  })();
+}
+
+// ── Tab navigation ─────────────────────────────
+var tabConfig={
+  overview:{charts:[],init:null},
+  store:{charts:[],init:null},
+  compare:{charts:['c-compare-orders','c-compare-sales','c-compare-net'],init:initCompareCharts},
+  insights:{charts:[],init:null}
+};
+
+function showTab(id){
+  document.querySelectorAll('.tab-content').forEach(function(el){el.classList.remove('active');});
+  document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('tab-'+id).classList.add('active');
+  document.getElementById('btn-'+id).classList.add('active');
+  var cfg=tabConfig[id];
+  if(cfg&&cfg.init)cfg.init();
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+      Object.values(charts).forEach(function(c){if(c&&c.resize)c.resize();});
+    });
+  });
+}
+</script>
+</body>
+</html>
